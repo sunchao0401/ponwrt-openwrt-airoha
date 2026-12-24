@@ -1,0 +1,51 @@
+diff --git a/airoha-pon-daemons/Makefile b/airoha-pon-daemons/Makefile
+index 68ac63a..54b1418 100644
+--- a/airoha-pon-daemons/Makefile
++++ b/airoha-pon-daemons/Makefile
+@@ -9,18 +9,18 @@ PKG_URL:=https://github.com/pbs05/openwrt-pon-userspace/tree/main/airoha-pon-dae
+ 
+ PKG_LICENSE:=GPL-2.0-only
+ PKG_LICENSE_FILES:=LICENSE
+-PKG_BUILD_DEPENDS:=rust/host
+ PKG_BUILD_PARALLEL:=1
++PKG_SKIP_DOWNLOAD:=1
+ 
+ include $(INCLUDE_DIR)/package.mk
+-include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk
++include $(INCLUDE_DIR)/rust-package.mk
+ 
+ define Package/airoha-pond
+   SECTION:=net
+   CATEGORY:=Network
+   SUBMENU:=PON
+   TITLE:=Airoha OMCI and OAM agent
+-  DEPENDS:=$(RUST_ARCH_DEPENDS) +kmod-airoha-xpon +ip-full
++  DEPENDS:=@aarch64 +libstd-rust +kmod-airoha-xpon +ip-full
+ endef
+ 
+ define Package/airoha-pond/description
+diff --git a/airoha-ponctl/Makefile b/airoha-ponctl/Makefile
+index e973ee9..0ad604f 100644
+--- a/airoha-ponctl/Makefile
++++ b/airoha-ponctl/Makefile
+@@ -8,18 +8,17 @@ PKG_RELEASE:=1
+ PKG_URL:=https://github.com/pbs05/openwrt-pon-userspace/tree/main/airoha-ponctl
+ 
+ PKG_LICENSE:=GPL-2.0-only
+-PKG_BUILD_DEPENDS:=rust/host
+ PKG_BUILD_PARALLEL:=1
+ 
+ include $(INCLUDE_DIR)/package.mk
+-include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk
++include $(INCLUDE_DIR)/rust-package.mk
+ 
+ define Package/airoha-ponctl
+   SECTION:=net
+   CATEGORY:=Network
+   SUBMENU:=PON
+   TITLE:=Airoha PON control utility
+-  DEPENDS:=$(RUST_ARCH_DEPENDS) +kmod-airoha-xpon
++  DEPENDS:=@aarch64 +libstd-rust +kmod-airoha-xpon
+ endef
+ 
+ define Package/airoha-ponctl/description
