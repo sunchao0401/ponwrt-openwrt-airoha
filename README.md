@@ -7,7 +7,7 @@
 
 ```
 target/linux/airoha/          # 本次编译使用的 airoha target（来自 PonWrt 22ef18f + 本地修改）
-configs/nokia_xg040g.config   # 精简 .config（是用 scripts/diffconfig.sh 从完整 .config 导出）
+configs/nokia_xg040g.config   # 精简 .config（不含 luci-app-iptv，需要时自行加回）
 feeds.conf                    # OpenWrt 官方 feed + pon_drivers / pon_userspace
 patches/feeds/
   pon_userspace-rust.patch    # pon_userspace Rust 包适配主线 rust-package.mk 的补丁
