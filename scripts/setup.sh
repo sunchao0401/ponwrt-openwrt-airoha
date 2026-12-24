@@ -24,6 +24,11 @@ git -C "$SRC" checkout -f "$OPENWRT_COMMIT"
 echo "==> overlay target/linux/airoha"
 rsync -a --delete "$REPO_DIR/target/linux/airoha/" "$SRC/target/linux/airoha/"
 
+if [ -d "$REPO_DIR/patches/openwrt" ]; then
+  echo "==> overlay patches/openwrt"
+  rsync -a "$REPO_DIR/patches/openwrt/" "$SRC/"
+fi
+
 echo "==> feeds.conf"
 cp "$REPO_DIR/feeds.conf" "$SRC/feeds.conf"
 

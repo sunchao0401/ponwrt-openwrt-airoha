@@ -11,6 +11,7 @@ configs/nokia_xg040g.config   # 精简 .config（不含 luci-app-iptv，需要�
 feeds.conf                    # OpenWrt 官方 feed + pon_drivers / pon_userspace
 patches/feeds/
   pon_userspace-rust.patch    # pon_userspace Rust 包适配主线 rust-package.mk 的补丁
+patches/openwrt/              # 叠加到 OpenWrt 主源码树的补丁（如 procd watchdog 28s）
 scripts/setup.sh              # 拉取固定版本 OpenWrt、叠加 target/配置
 scripts/build.sh              # 下载源码并编译
 versions.env                  # 固定的 OpenWrt / 各 feed commit
@@ -35,6 +36,12 @@ versions.env                  # 固定的 OpenWrt / 各 feed commit
 4. `patches/feeds/pon_userspace-rust.patch`
    - `airoha-ponctl` / `airoha-pon-daemons` 改用主线 `include/rust-package.mk`，
      依赖 `@aarch64 +libstd-rust`，解决旧版 rust-package 与 6.18 Rust 工具链不兼容问题
+5. `patches/openwrt/package/system/procd/patches/100-watchdog-default-timeout-28.patch`
+   - AN7581 硬件看门狗最大超时为 28s，procd 默认 `wdt_drv_timeout = 30` 会导致
+     `WDT failed to set timeout 30s: Invalid argument` 并回退到 24s；
+     将默认值改为 28s（`wdt_frequency` 仍为 5s）
+6. `configs/nokia_xg040g.config`
+   - 保留 `CONFIG_PACKAGE_kmod-nft-bridge=y`（iptv 软桥依赖），仅移除 `luci-app-iptv` 相关包
 
 ## 固定版本
 
@@ -42,7 +49,7 @@ versions.env                  # 固定的 OpenWrt / 各 feed commit
 
 - OpenWrt: `2d24f29baa2b547fe03f7d55e6374b34758cefb6`（Linux 6.18.68）
 - pon_drivers: `bea1486fc63c4ad4c381fb179848b64b1a64e04b`
-- pon_userspace: `c5c145a5dd551d78ae6384627b3257d3809ffdff`
+- pon_userspace: `4b9cef832da4ec69e50b8d6a4d8364b750107444`（本地 fork）
 
 ## 环境要求
 
@@ -118,8 +125,8 @@ rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache/* /tmp/luci-*cache
 - **XG-040G-TF（Nokia）** 来自 PonWrt 原生机型；**XG-140G-TF** 当前不被支持，需另行补 DTS/分区适配。
 - 刷机前需备份整片 flash（`an758x-stock2ubi`）并用 `uboot-an758x` 建立 UBI 布局；刷后恢复原机
   `bosa`、`ri` 两个校准/身份分区，否则 PON 无法注册。
-- 已知无害日志：
-  - `WDT failed to set timeout 30s`：硬件最大 28s，可在系统中设置 `timeout=28`
+- 已知日志修复：
+  - `WDT failed to set timeout 30s`：已通过 procd 补丁将默认超时改为 28s 修复
   - `i2c reset failed!` 已通过本次补丁消除
 - 上游 PonWrt 每 6.18 更新可能调整 target，合并时先 diff `target/linux/airoha`。
 
