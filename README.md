@@ -10,6 +10,7 @@ target/linux/airoha/          # 本次编译使用的 airoha target（来自 Pon
 configs/nokia_xg040g.config   # 精简 .config（不含 luci-app-iptv，需要时自行加回）
 feeds.conf                    # OpenWrt 官方 feed + pon_drivers / pon_userspace
 patches/feeds/
+  pon_drivers-rx-mbi-overrun-recovery.patch  # airoha-xpon 默认启用 RX MBI overrun 自动恢复
   pon_userspace-rust.patch    # pon_userspace Rust 包适配主线 rust-package.mk 的补丁
 patches/openwrt/              # 叠加到 OpenWrt 主源码树的补丁（如 procd watchdog 28s）
 scripts/setup.sh              # 拉取固定版本 OpenWrt、叠加 target/配置
@@ -43,6 +44,13 @@ versions.env                  # 固定的 OpenWrt / 各 feed commit
 6. `configs/nokia_xg040g.config`
    - 保留 `CONFIG_PACKAGE_kmod-nft-bridge=y`（iptv 软桥依赖），仅移除 `luci-app-iptv` 相关包
    - 启用 `CONFIG_PACKAGE_kmod-wireguard=y`（`target/linux/airoha/an7581/config-6.18` 增加 `CONFIG_WIREGUARD=m`）
+7. `patches/feeds/pon_drivers-rx-mbi-overrun-recovery.patch`
+   - 基于 `pon_drivers` `bea1486`（airoha-xpon r72），`PKG_RELEASE` 升到 73
+   - `rx_mbi_threshold` 默认值由 0 改为 3（权限 0444 → 0644）：稳态 O5 下出现
+     `int=0x8000 fifo=0x180`（RX MBI header/payload overrun）风暴时，10 秒窗口内达到阈值
+     即触发 MAC epoch reset（保留 PHY RX）并重新注册，不再需要整机重启
+   - `debugfs .../mac` 增加 MAC 错误/恢复计数，新增 `.../recover_mac` 测试入口；
+     FIFO 错误日志补充 `ploamd_fifo` / `ploamd_recv` 上下文
 
 ## 固定版本
 
@@ -129,6 +137,8 @@ rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache/* /tmp/luci-*cache
 - 已知日志修复：
   - `WDT failed to set timeout 30s`：已通过 procd 补丁将默认超时改为 28s 修复
   - `i2c reset failed!` 已通过本次补丁消除
+  - `XG-PON MAC error`（`int=0x8000 fifo=0x180`）风暴导致断网：已通过 pon_drivers 补丁启用
+    RX MBI overrun 自动恢复（实测约 19 秒回到 O5 并重拨成功）
 - 上游 PonWrt 每 6.18 更新可能调整 target，合并时先 diff `target/linux/airoha`。
 
 ## 许可与致谢

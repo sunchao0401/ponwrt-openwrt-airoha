@@ -49,15 +49,17 @@ for pair in \
   git -C "feeds/$name" checkout -f "$commit"
 done
 
-echo "==> apply local pon_userspace patches"
-for p in "$REPO_DIR"/patches/feeds/pon_userspace-*.patch; do
-  [ -e "$p" ] || continue
-  if git -C feeds/pon_userspace apply --reverse --check "$p" >/dev/null 2>&1; then
-    echo "already applied: $(basename "$p")"
-  else
-    git -C feeds/pon_userspace apply "$p"
-    echo "applied: $(basename "$p")"
-  fi
+echo "==> apply local feed patches"
+for feed in pon_drivers pon_userspace; do
+  for p in "$REPO_DIR"/patches/feeds/"$feed"-*.patch; do
+    [ -e "$p" ] || continue
+    if git -C "feeds/$feed" apply --reverse --check "$p" >/dev/null 2>&1; then
+      echo "already applied: $(basename "$p")"
+    else
+      git -C "feeds/$feed" apply "$p"
+      echo "applied: $(basename "$p")"
+    fi
+  done
 done
 
 echo "==> feeds install"
