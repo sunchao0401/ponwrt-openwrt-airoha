@@ -42,6 +42,7 @@ versions.env                  # 固定的 OpenWrt / 各 feed commit
      将默认值改为 28s（`wdt_frequency` 仍为 5s）
 6. `configs/nokia_xg040g.config`
    - 保留 `CONFIG_PACKAGE_kmod-nft-bridge=y`（iptv 软桥依赖），仅移除 `luci-app-iptv` 相关包
+   - 启用 `CONFIG_PACKAGE_kmod-wireguard=y`（`target/linux/airoha/an7581/config-6.18` 增加 `CONFIG_WIREGUARD=m`）
 
 ## 固定版本
 
